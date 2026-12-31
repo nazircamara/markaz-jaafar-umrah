@@ -35,15 +35,16 @@ const translations = {
     forgotPassword: "Forgot password?",
     enterEmailForReset: "Enter your email address first.",
     passwordResetSent: "Check your email inbox for a password reset link.",
-    tabPackages: "Packages", tabBookings: "Bookings", tabGallery: "Gallery", addPackageHeading: "Add a Package",
+    tabPackages: "Packages", tabBookings: "Bookings", tabConfirmed: "Confirmed", tabGallery: "Gallery", addPackageHeading: "Add a Package",
     labelTitleEn: "Title (English)", labelTitleAr: "Title (Arabic)", labelGalleryCategory: "Category", labelDatesEn: "Date",
     labelStartDate: "Start Date", labelEndDate: "End Date",
     invalidDateRange: "End date must be on or after the start date.",
     labelPrice: "Price ($)", labelImage: "Package Image", labelGalleryImage: "Gallery Image",
     btnAddPackage: "Add Package", btnUploadImage: "Add Image", btnDelete: "Delete",
     confirmDeleteBooking: "Are you sure you want to delete this booking?",
-    noPackages: "No active packages.", noBookings: "No bookings yet.", noAdminGallery: "No gallery images yet.",
+    noPackages: "No active packages.", noBookings: "No bookings yet.", noConfirmedBookings: "No confirmed bookings yet.", noAdminGallery: "No gallery images yet.",
     colCustomer: "Customer", colPhone: "Phone", colEmail: "Email", colPackage: "Package", colDate: "Date", colStatus: "Status", colAction: "Action",
+    statusApplied: "Applied", statusConfirmed: "Confirmed",
     whatsappCustomer: "WhatsApp"
   },
   ar: {
@@ -81,15 +82,16 @@ const translations = {
     forgotPassword: "نسيت كلمة المرور؟",
     enterEmailForReset: "أدخل بريدك الإلكتروني أولاً.",
     passwordResetSent: "تحقق من بريدك الإلكتروني للحصول على رابط إعادة تعيين كلمة المرور.",
-    tabPackages: "الباقات", tabBookings: "الحجوزات", tabGallery: "المعرض", addPackageHeading: "إضافة باقة",
+    tabPackages: "الباقات", tabBookings: "الحجوزات", tabConfirmed: "المؤكدة", tabGallery: "المعرض", addPackageHeading: "إضافة باقة",
     labelTitleEn: "العنوان (إنجليزي)", labelTitleAr: "العنوان (عربي)", labelGalleryCategory: "الفئة", labelDatesEn: "التاريخ",
     labelStartDate: "تاريخ البداية", labelEndDate: "تاريخ النهاية",
     invalidDateRange: "يجب أن يكون تاريخ النهاية في نفس يوم البداية أو بعده.",
     labelPrice: "السعر ($)", labelImage: "صورة الباقة", labelGalleryImage: "صورة المعرض",
     btnAddPackage: "إضافة الباقة", btnUploadImage: "إضافة صورة", btnDelete: "حذف",
     confirmDeleteBooking: "هل أنت متأكد من حذف هذا الحجز؟",
-    noPackages: "لا توجد باقات نشطة.", noBookings: "لا توجد حجوزات بعد.", noAdminGallery: "لا توجد صور في المعرض بعد.",
+    noPackages: "لا توجد باقات نشطة.", noBookings: "لا توجد حجوزات بعد.", noConfirmedBookings: "لا توجد حجوزات مؤكدة بعد.", noAdminGallery: "لا توجد صور في المعرض بعد.",
     colCustomer: "العميل", colPhone: "الهاتف", colEmail: "البريد", colPackage: "الباقة", colDate: "التاريخ", colStatus: "الحالة", colAction: "الإجراء",
+    statusApplied: "تم التقديم", statusConfirmed: "مؤكد",
     whatsappCustomer: "واتساب"
   }
 };

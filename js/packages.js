@@ -162,7 +162,7 @@ async function submitBooking(event) {
     full_name: form.fullName.value.trim(),
     phone: form.phone.value.trim(),
     email: form.email.value.trim(),
-    status: "new"
+    status: "applied"
   };
 
   submitButton.disabled = true;

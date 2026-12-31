@@ -32,7 +32,7 @@
 <section id="adminDashboard" class="admin-dashboard" hidden>
 <header class="admin-header"><h1 data-i18n="adminHeading">Admin Dashboard</h1><div class="admin-actions"><button id="logoutBtn" class="btn btn-outline-dark" type="button" data-i18n="btnLogout">Logout</button></div></header>
 <p id="dashboardMessage" class="form-message" aria-live="polite" hidden></p>
-<nav class="admin-tabs"><button class="admin-tab active" type="button" data-tab="packages" data-i18n="tabPackages">Packages</button><button class="admin-tab" type="button" data-tab="bookings" data-i18n="tabBookings">Bookings</button><button class="admin-tab" type="button" data-tab="gallery" data-i18n="tabGallery">Gallery</button></nav>
+<nav class="admin-tabs"><button class="admin-tab active" type="button" data-tab="packages" data-i18n="tabPackages">Packages</button><button class="admin-tab" type="button" data-tab="bookings" data-i18n="tabBookings">Bookings</button><button class="admin-tab" type="button" data-tab="confirmed" data-i18n="tabConfirmed">Confirmed</button><button class="admin-tab" type="button" data-tab="gallery" data-i18n="tabGallery">Gallery</button></nav>
 
 <section id="packagesTab" class="admin-tab-panel">
 <h2 data-i18n="tabPackages">Packages</h2><div id="adminPackages" class="admin-packages"></div>
@@ -42,6 +42,26 @@
 </section>
 
 <section id="bookingsTab" class="admin-tab-panel" hidden><h2 data-i18n="tabBookings">Bookings</h2><div class="table-wrap"><table id="bookingsTable"><thead><tr><th data-i18n="colCustomer">Customer</th><th data-i18n="colPhone">Phone</th><th data-i18n="colEmail">Email</th><th data-i18n="colPackage">Package</th><th data-i18n="colDate">Date</th><th data-i18n="colStatus">Status</th><th data-i18n="colAction">Action</th></tr></thead><tbody></tbody></table></div></section>
+
+<section id="confirmedTab" class="admin-tab-panel" hidden>
+<h2 data-i18n="tabConfirmed">Confirmed</h2>
+<div class="table-wrap">
+<table id="confirmedTable">
+<thead>
+<tr>
+<th data-i18n="colCustomer">Customer</th>
+<th data-i18n="colPhone">Phone</th>
+<th data-i18n="colEmail">Email</th>
+<th data-i18n="colPackage">Package</th>
+<th data-i18n="colDate">Date</th>
+<th data-i18n="colStatus">Status</th>
+<th data-i18n="colAction">Action</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+</section>
 
 <section id="galleryTab" class="admin-tab-panel" hidden><h2 data-i18n="tabGallery">Gallery</h2><form id="galleryUploadForm" class="booking-form"><div class="form-group"><label data-i18n="labelTitleEn">Title (English)</label><input name="title_en"></div><div class="form-group"><label data-i18n="labelTitleAr">Title (Arabic)</label><input name="title_ar"></div><div class="form-group"><label data-i18n="labelGalleryCategory">Category</label><select name="category" required><option value="hotels" data-i18n="filterHotels">Hotels</option><option value="trips" data-i18n="filterTrips">Previous Trips</option></select></div><div class="form-group"><label data-i18n="labelGalleryImage">Gallery Image</label><input name="image" type="file" accept="image/*" required></div><button class="btn btn-primary" type="submit" data-i18n="btnUploadImage">Add Image</button><p id="galleryMessage" class="form-message"></p></form><div id="adminGallery" class="gallery-grid"></div></section>
 </section>

@@ -3,6 +3,8 @@ function escapeAdminHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (character) => entities[character]);
 }
 
+let adminBookings = [];
+
 async function checkAdminSession() {
   try {
     const { data, error } = await window.supabaseClient.auth.getSession();
@@ -52,7 +54,7 @@ function showAdminLoadError(container, error, context) {
   const status = document.createElement("p");
   status.className = "status-msg";
   status.textContent = window.translations?.[document.documentElement.lang]?.loadError || "Could not load data. Please try again.";
-  if (container.matches("#bookingsTable tbody")) {
+  if (container.matches("#bookingsTable tbody, #confirmedTable tbody")) {
     const row = document.createElement("tr");
     const cell = document.createElement("td");
     cell.colSpan = 7;
@@ -155,30 +157,53 @@ async function addPackage(event) {
   }
 }
 
-async function loadBookings() {
-  const body = document.querySelector("#bookingsTable tbody");
+function renderBookingTable(tableSelector, confirmed) {
+  const body = document.querySelector(`${tableSelector} tbody`);
   if (!body) return;
   const lang = document.documentElement.lang;
   const dict = window.translations?.[lang] || {};
+  const bookings = adminBookings.filter((booking) => (booking.status === "confirmed") === confirmed);
+  const emptyMessage = confirmed ? dict.noConfirmedBookings : dict.noBookings;
+  const fallbackMessage = confirmed
+    ? (lang === "ar" ? "لا توجد حجوزات مؤكدة بعد." : "No confirmed bookings yet.")
+    : (lang === "ar" ? "لا توجد حجوزات بعد." : "No bookings yet.");
+  const appliedLabel = dict.statusApplied || (lang === "ar" ? "تم التقديم" : "Applied");
+  const confirmedLabel = dict.statusConfirmed || (lang === "ar" ? "مؤكد" : "Confirmed");
+  body.innerHTML = bookings.map((booking) => {
+    const phone = String(booking.phone || "").replace(/[^0-9]/g, "");
+    const date = booking.created_at ? new Date(booking.created_at).toLocaleDateString(lang) : "";
+    const status = booking.status === "confirmed" ? "confirmed" : "applied";
+    return `<tr><td>${escapeAdminHtml(booking.full_name)}</td><td>${escapeAdminHtml(booking.phone)}</td><td>${escapeAdminHtml(booking.email)}</td><td>${escapeAdminHtml(booking.package_name)}</td><td>${date}</td><td><select class="status-select" data-id="${escapeAdminHtml(booking.id)}"><option value="applied" ${status === "applied" ? "selected" : ""}>${escapeAdminHtml(appliedLabel)}</option><option value="confirmed" ${status === "confirmed" ? "selected" : ""}>${escapeAdminHtml(confirmedLabel)}</option></select></td><td><div class="booking-actions"><a class="btn btn-whatsapp" href="https://wa.me/${phone}" target="_blank" rel="noopener">${dict.whatsappCustomer || "WhatsApp"}</a><button type="button" class="btn-delete-booking" data-id="${escapeAdminHtml(booking.id)}" data-i18n="btnDelete">${dict.btnDelete || "Delete"}</button></div></td></tr>`;
+  }).join("") || `<tr><td colspan="7" class="status-msg">${emptyMessage || fallbackMessage}</td></tr>`;
+
+  body.querySelectorAll(".status-select").forEach((select) => select.addEventListener("change", async () => {
+    try {
+      const { error: updateError } = await window.supabaseClient.from("bookings").update({ status: select.value }).eq("id", select.dataset.id);
+      if (updateError) throw updateError;
+      const booking = adminBookings.find((item) => String(item.id) === select.dataset.id);
+      if (booking) booking.status = select.value;
+      renderBookingTables();
+    } catch (error) {
+      showAdminLoadError(body, error, "Booking status update failed:");
+    }
+  }));
+  body.querySelectorAll(".btn-delete-booking").forEach((button) => button.addEventListener("click", () => deleteBooking(button.dataset.id)));
+}
+
+function renderBookingTables() {
+  renderBookingTable("#bookingsTable", false);
+  renderBookingTable("#confirmedTable", true);
+}
+
+async function loadBookings() {
   try {
     const { data, error } = await window.supabaseClient.from("bookings").select("*").order("created_at", { ascending: false });
     if (error) throw error;
-    body.innerHTML = (data || []).map((booking) => {
-      const phone = String(booking.phone || "").replace(/[^0-9]/g, "");
-      const date = booking.created_at ? new Date(booking.created_at).toLocaleDateString(lang) : "";
-      return `<tr><td>${escapeAdminHtml(booking.full_name)}</td><td>${escapeAdminHtml(booking.phone)}</td><td>${escapeAdminHtml(booking.email)}</td><td>${escapeAdminHtml(booking.package_name)}</td><td>${date}</td><td><select class="status-select" data-id="${escapeAdminHtml(booking.id)}"><option value="new" ${booking.status === "new" ? "selected" : ""}>new</option><option value="contacted" ${booking.status === "contacted" ? "selected" : ""}>contacted</option><option value="confirmed" ${booking.status === "confirmed" ? "selected" : ""}>confirmed</option></select></td><td><div class="booking-actions"><a class="btn btn-whatsapp" href="https://wa.me/${phone}" target="_blank" rel="noopener">${dict.whatsappCustomer || "WhatsApp"}</a><button type="button" class="btn-delete-booking" data-id="${escapeAdminHtml(booking.id)}" data-i18n="btnDelete">${dict.btnDelete || "Delete"}</button></div></td></tr>`;
-    }).join("") || `<tr><td colspan="7" class="status-msg">${dict.noBookings || "No bookings yet."}</td></tr>`;
-    body.querySelectorAll(".status-select").forEach((select) => select.addEventListener("change", async () => {
-      try {
-        const { error: updateError } = await window.supabaseClient.from("bookings").update({ status: select.value }).eq("id", select.dataset.id);
-        if (updateError) throw updateError;
-      } catch (error) {
-        showAdminLoadError(body, error, "Booking status update failed:");
-      }
-    }));
-    body.querySelectorAll(".btn-delete-booking").forEach((button) => button.addEventListener("click", () => deleteBooking(button.dataset.id)));
+    adminBookings = data || [];
+    renderBookingTables();
   } catch (error) {
-    showAdminLoadError(body, error, "Bookings load failed:");
+    showAdminLoadError(document.querySelector("#bookingsTable tbody"), error, "Bookings load failed:");
+    showAdminLoadError(document.querySelector("#confirmedTable tbody"), error, "Bookings load failed:");
   }
 }
 

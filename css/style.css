@@ -1021,8 +1021,16 @@ html[dir="rtl"] .lightbox-next {
   min-width: 760px;
 }
 
+#confirmedTable {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 760px;
+}
+
 #bookingsTable th,
-#bookingsTable td {
+#bookingsTable td,
+#confirmedTable th,
+#confirmedTable td {
   border-bottom: 1px solid var(--border);
   padding: 0.75rem;
   text-align: start;
@@ -1504,11 +1512,14 @@ a:focus-visible {
 }
 
 #bookingsTable th,
-#bookingsTable td {
+#bookingsTable td,
+#confirmedTable th,
+#confirmedTable td {
   border-bottom-color: rgba(148, 163, 184, 0.14);
 }
 
-#bookingsTable th {
+#bookingsTable th,
+#confirmedTable th {
   color: #e2e8f0;
 }
 
@@ -2011,11 +2022,14 @@ body,
 }
 
 [data-theme="light"] #bookingsTable th,
-[data-theme="light"] #bookingsTable td {
+[data-theme="light"] #bookingsTable td,
+[data-theme="light"] #confirmedTable th,
+[data-theme="light"] #confirmedTable td {
   border-bottom-color: var(--border);
 }
 
-[data-theme="light"] #bookingsTable th {
+[data-theme="light"] #bookingsTable th,
+[data-theme="light"] #confirmedTable th {
   color: var(--text);
 }
 
