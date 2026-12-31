@@ -1,0 +1,128 @@
+const translations = {
+  en: {
+    pageTitle: "Markaz Jaafar Umrah — Packages & Booking",
+    brandName: "Markaz Jaafar Umrah",
+    navHome: "Home", navPackages: "Packages", navGallery: "Gallery", navContact: "Contact",
+    heroBadge: "Trusted Umrah Packages",
+    heroTitle: "Your Journey to the Sacred House Starts Here",
+    heroSubtitle: "Explore our curated Umrah packages and book the journey that suits you.",
+    ctaPackages: "View Packages",
+    packagesHeading: "Featured Umrah Packages", packagesSubheading: "Choose from our currently available trips.",
+    btnSelect: "Select This Package", whatsappBtn: "WhatsApp",
+    footerText: "© 2026 Markaz Jaafar Umrah. All rights reserved.",
+    footerDesc: "Trusted Umrah journeys with bilingual guidance, comfortable accommodation, and personal support from booking to return.",
+    footerLinksHeading: "Quick Links", footerContactHeading: "Contact",
+    packagesPageTitle: "Umrah Packages & Booking",
+    loadingPackages: "Loading packages...", supabaseUnavailable: "Unable to connect to the data service.",
+    loadError: "Could not load data. Please try again.", bookingHeading: "Book Your Package",
+    bookingSubheading: "Fill in your details below and our team will contact you shortly.",
+    labelName: "Full Name", labelPhone: "Phone / WhatsApp Number", labelEmail: "Email Address", labelPackage: "Select Package", labelDeposit: "Deposit ($)", depositToConfirm: "Deposit to confirm",
+    selectPackagePlaceholder: "-- Choose a package --", btnSubmitBooking: "Submit Booking Request",
+    placeholderName: "e.g. Abdullah Mohammed", placeholderPhone: "e.g. +966 5X XXX XXXX", placeholderEmail: "e.g. name@example.com",
+    bookingSuccess: "Your booking request was submitted successfully.", bookingError: "Could not submit your request. Please try again.",
+    galleryPageTitle: "Umrah Gallery", galleryHeading: "Our Journeys", gallerySubheading: "Hotels, sacred landmarks, and moments from previous trips.",
+    filterAll: "All", filterHotels: "Hotels", filterTrips: "Previous Trips",
+    noGalleryItems: "No gallery images are available yet.",
+    contactPageTitle: "Contact Us", contactHeading: "About Markaz Jaafar Umrah", contactSubheading: "Personal support for every step of your Umrah journey.",
+    aboutHeading: "About Us", faqHeading: "Frequently Asked Questions", contactLinksHeading: "Contact & Social",
+    aboutText: "Markaz Jaafar Umrah provides carefully planned Umrah journeys, bilingual guidance, hotel arrangements, and personal support before and during travel.",
+    faq1Q: "What is included in a package?", faq1A: "Package details vary. Dates and the package price are shown on each package card.",
+    faq2Q: "How do I book?", faq2A: "Choose a package, complete the booking form, and our team will contact you to confirm availability.",
+    faq3Q: "Do you provide English and Arabic support?", faq3A: "Yes. Our website and customer support are available in both English and Arabic.",
+    callUs: "Call Us", emailUs: "Email Us",
+    adminPageTitle: "Markaz Jaafar Umrah — Admin", adminHeading: "Admin Dashboard", loginHeading: "Admin Login",
+    labelLoginEmail: "Email", labelLoginPassword: "Password", btnLogin: "Sign In", btnLogout: "Logout",
+    forgotPassword: "Forgot password?",
+    enterEmailForReset: "Enter your email address first.",
+    passwordResetSent: "Check your email inbox for a password reset link.",
+    tabPackages: "Packages", tabBookings: "Bookings", tabGallery: "Gallery", addPackageHeading: "Add a Package",
+    labelTitleEn: "Title (English)", labelTitleAr: "Title (Arabic) (Optional)", labelGalleryCategory: "Category", labelDatesEn: "Date",
+    labelStartDate: "Start Date", labelEndDate: "End Date",
+    invalidDateRange: "End date must be on or after the start date.",
+    labelPrice: "Price ($)", labelImage: "Package Image", labelGalleryImage: "Gallery Image",
+    btnAddPackage: "Add Package", btnUploadImage: "Add Image", btnDelete: "Delete",
+    confirmDeleteBooking: "Are you sure you want to delete this booking?",
+    noPackages: "No active packages.", noBookings: "No bookings yet.", noAdminGallery: "No gallery images yet.",
+    colCustomer: "Customer", colPhone: "Phone", colEmail: "Email", colPackage: "Package", colDate: "Date", colStatus: "Status", colAction: "Action",
+    whatsappCustomer: "WhatsApp"
+  },
+  ar: {
+    pageTitle: "مركز جعفر للعمرة — الباقات والحجز",
+    brandName: "مركز جعفر للعمرة",
+    navHome: "الرئيسية", navPackages: "الباقات", navGallery: "المعرض", navContact: "تواصل معنا",
+    heroBadge: "باقات عمرة موثوقة", heroTitle: "رحلتك إلى البيت الحرام تبدأ من هنا",
+    heroSubtitle: "استكشف باقات العمرة المختارة واحجز الرحلة التي تناسبك.",
+    ctaPackages: "تصفح الباقات",
+    packagesHeading: "باقات العمرة المتاحة", packagesSubheading: "اختر من بين رحلاتنا المتوفرة حالياً.",
+    btnSelect: "اختر هذه الباقة", whatsappBtn: "واتساب",
+    footerText: "© 2026 مركز جعفر للعمرة. جميع الحقوق محفوظة.",
+    footerDesc: "رحلات عمرة موثوقة مع إرشاد باللغتين وإقامة مريحة ودعم شخصي من الحجز حتى العودة.",
+    footerLinksHeading: "روابط سريعة", footerContactHeading: "التواصل",
+    packagesPageTitle: "باقات العمرة والحجز", loadingPackages: "جارٍ تحميل الباقات...",
+    supabaseUnavailable: "تعذر الاتصال بخدمة البيانات.", loadError: "تعذر تحميل البيانات. يرجى المحاولة مرة أخرى.",
+    bookingHeading: "احجز باقتك",
+    bookingSubheading: "أدخل بياناتك أدناه وسيتواصل معك فريقنا قريباً.",
+    labelName: "الاسم الكامل", labelPhone: "رقم الهاتف / واتساب", labelEmail: "البريد الإلكتروني", labelPackage: "اختر الباقة", labelDeposit: "العربون ($)", depositToConfirm: "العربون المطلوب للتأكيد",
+    selectPackagePlaceholder: "-- اختر باقة --", btnSubmitBooking: "إرسال طلب الحجز",
+    placeholderName: "مثال: عبدالله محمد", placeholderPhone: "مثال: +966 5X XXX XXXX", placeholderEmail: "مثال: name@example.com",
+    bookingSuccess: "تم إرسال طلب الحجز بنجاح.", bookingError: "تعذر إرسال طلبك. يرجى المحاولة مرة أخرى.",
+    galleryPageTitle: "معرض العمرة", galleryHeading: "رحلاتنا", gallerySubheading: "الفنادق والمعالم الإسلامية واللحظات من الرحلات السابقة.",
+    filterAll: "الكل", filterHotels: "الفنادق", filterTrips: "الرحلات السابقة",
+    noGalleryItems: "لا توجد صور في المعرض حالياً.",
+    contactPageTitle: "اتصل بنا", contactHeading: "عن مركز جعفر للعمرة", contactSubheading: "دعم شخصي لكل مرحلة من رحلتك للعمرة.",
+    aboutHeading: "من نحن", faqHeading: "الأسئلة الشائعة", contactLinksHeading: "التواصل والمنصات الاجتماعية",
+    aboutText: "يوفر مركز جعفر للعمرة رحلات عمرة مخططاً لها بعناية وإرشاداً ثنائياً اللغة وترتيبات للفنادق ودعماً شخصياً قبل السفر وأثناءه.",
+    faq1Q: "ما الذي تتضمنه الباقة؟", faq1A: "تختلف تفاصيل الباقات، وتظهر التواريخ وسعر الباقة في بطاقة كل باقة.",
+    faq2Q: "كيف أحجز؟", faq2A: "اختر باقة وأكمل نموذج الحجز وسيتواصل معك فريقنا لتأكيد التوفر.",
+    faq3Q: "هل تقدمون الدعم باللغتين الإنجليزية والعربية؟", faq3A: "نعم، الموقع وخدمة العملاء متاحان باللغتين العربية والإنجليزية.",
+    callUs: "اتصل بنا", emailUs: "راسلنا",
+    adminPageTitle: "مركز جعفر للعمرة — الإدارة", adminHeading: "لوحة الإدارة", loginHeading: "دخول المشرف",
+    labelLoginEmail: "البريد الإلكتروني", labelLoginPassword: "كلمة المرور", btnLogin: "تسجيل الدخول", btnLogout: "تسجيل الخروج",
+    forgotPassword: "نسيت كلمة المرور؟",
+    enterEmailForReset: "أدخل بريدك الإلكتروني أولاً.",
+    passwordResetSent: "تحقق من بريدك الإلكتروني للحصول على رابط إعادة تعيين كلمة المرور.",
+    tabPackages: "الباقات", tabBookings: "الحجوزات", tabGallery: "المعرض", addPackageHeading: "إضافة باقة",
+    labelTitleEn: "العنوان (إنجليزي)", labelTitleAr: "العنوان (بالعربية) (اختياري)", labelGalleryCategory: "الفئة", labelDatesEn: "التاريخ",
+    labelStartDate: "تاريخ البداية", labelEndDate: "تاريخ النهاية",
+    invalidDateRange: "يجب أن يكون تاريخ النهاية في نفس يوم البداية أو بعده.",
+    labelPrice: "السعر ($)", labelImage: "صورة الباقة", labelGalleryImage: "صورة المعرض",
+    btnAddPackage: "إضافة الباقة", btnUploadImage: "إضافة صورة", btnDelete: "حذف",
+    confirmDeleteBooking: "هل أنت متأكد من حذف هذا الحجز؟",
+    noPackages: "لا توجد باقات نشطة.", noBookings: "لا توجد حجوزات بعد.", noAdminGallery: "لا توجد صور في المعرض بعد.",
+    colCustomer: "العميل", colPhone: "الهاتف", colEmail: "البريد", colPackage: "الباقة", colDate: "التاريخ", colStatus: "الحالة", colAction: "الإجراء",
+    whatsappCustomer: "واتساب"
+  }
+};
+
+function applyLanguage(lang) {
+  const safeLang = lang === "ar" ? "ar" : "en";
+  const dict = translations[safeLang];
+  document.documentElement.lang = safeLang;
+  document.documentElement.dir = safeLang === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.getAttribute("data-i18n");
+    if (dict[key]) el.textContent = dict[key];
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+    const key = el.getAttribute("data-i18n-placeholder");
+    if (dict[key]) el.placeholder = dict[key];
+  });
+  document.querySelectorAll("#langToggle .lang-label, #adminLangToggle .lang-label").forEach((label) => {
+    label.textContent = safeLang === "ar" ? "English" : "العربية";
+  });
+  localStorage.setItem("siteLang", safeLang);
+  document.dispatchEvent(new CustomEvent("languageChanged", { detail: { lang: safeLang } }));
+}
+
+window.applyLanguage = applyLanguage;
+window.translations = translations;
+
+document.addEventListener("DOMContentLoaded", () => {
+  applyLanguage(localStorage.getItem("siteLang") || "en");
+  const langToggle = document.getElementById("langToggle");
+  langToggle?.addEventListener("click", () => applyLanguage(document.documentElement.lang === "en" ? "ar" : "en"));
+  const menuToggle = document.getElementById("menuToggle");
+  const navLinks = document.getElementById("navLinks");
+  menuToggle?.addEventListener("click", () => navLinks?.classList.toggle("open"));
+});
+

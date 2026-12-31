@@ -1,0 +1,338 @@
+function escapeAdminHtml(value) {
+  const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" };
+  return String(value ?? "").replace(/[&<>"']/g, (character) => entities[character]);
+}
+
+async function checkAdminSession() {
+  try {
+    const { data, error } = await window.supabaseClient.auth.getSession();
+    if (error) throw error;
+    showDashboard(Boolean(data.session));
+  } catch (error) {
+    showDashboard(false);
+    showAdminFormError(
+      document.getElementById("loginMessage"),
+      error,
+      "Admin session check failed:",
+      document.documentElement.lang === "ar" ? "تعذر التحقق من الجلسة:" : "Could not check the admin session:"
+    );
+  }
+}
+
+function showDashboard(isSignedIn) {
+  document.getElementById("loginScreen").hidden = isSignedIn;
+  document.getElementById("adminDashboard").hidden = !isSignedIn;
+  const dashboardMessage = document.getElementById("dashboardMessage");
+  if (dashboardMessage) {
+    dashboardMessage.hidden = true;
+    dashboardMessage.textContent = "";
+  }
+  if (isSignedIn) {
+    loadAdminPackages();
+    loadBookings();
+    loadAdminGallery();
+  }
+}
+
+function getErrorDetail(error) {
+  return error && typeof error.message === "string" ? error.message : String(error);
+}
+
+function showAdminFormError(element, error, context, message) {
+  console.error(context, error);
+  if (!element) return;
+  element.hidden = false;
+  element.textContent = `${message} ${getErrorDetail(error)}`;
+  element.className = "form-message error";
+}
+
+function showAdminLoadError(container, error, context) {
+  console.error(context, error);
+  if (!container) return;
+  const status = document.createElement("p");
+  status.className = "status-msg";
+  status.textContent = window.translations?.[document.documentElement.lang]?.loadError || "Could not load data. Please try again.";
+  if (container.matches("#bookingsTable tbody")) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 7;
+    cell.append(status);
+    row.append(cell);
+    container.replaceChildren(row);
+    return;
+  }
+  container.replaceChildren(status);
+}
+
+async function uploadPublicImage(file, folder) {
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+  const path = `${folder}/${Date.now()}-${safeName}`;
+  const { error } = await window.supabaseClient.storage.from("umrah-media").upload(path, file, { cacheControl: "3600", upsert: false });
+  if (error) throw error;
+  const { data } = window.supabaseClient.storage.from("umrah-media").getPublicUrl(path);
+  return { path, url: data.publicUrl };
+}
+
+async function loadAdminPackages() {
+  const container = document.getElementById("adminPackages");
+  if (!container) return;
+  const lang = document.documentElement.lang;
+  const dict = window.translations?.[lang] || {};
+  try {
+    const { data, error } = await window.supabaseClient.from("packages").select("*").eq("is_active", true).limit(3);
+    if (error) throw error;
+    container.innerHTML = (data || []).map((pkg) => {
+      const title = lang === "ar" ? (pkg.title_ar || pkg.title_en) : pkg.title_en;
+      const price = `$${Number(pkg.price || 0).toLocaleString("en-US")}`;
+      const deposit = Number(pkg.deposit) || 0;
+      const depositText = deposit > 0
+        ? ` · ${dict.depositToConfirm || "Deposit to confirm"}: $${deposit.toLocaleString("en-US")}`
+        : "";
+      const dateRange = pkg.end_date ? `${pkg.dates_en} → ${pkg.end_date}` : pkg.dates_en;
+      return `<article class="admin-package"><img src="${escapeAdminHtml(pkg.image_url)}" alt="${escapeAdminHtml(title)}"><div><h3>${escapeAdminHtml(title)}</h3><p>${escapeAdminHtml(dateRange)}</p><p>${price}${depositText}</p></div><button class="btn btn-danger delete-package" type="button" data-id="${escapeAdminHtml(pkg.id)}">${dict.btnDelete || "Delete"}</button></article>`;
+    }).join("") || `<p class="status-msg">${dict.noPackages || "No active packages."}</p>`;
+    container.querySelectorAll(".delete-package").forEach((button) => button.addEventListener("click", () => deletePackage(button.dataset.id)));
+  } catch (error) {
+    showAdminLoadError(container, error, "Admin package load failed:");
+  }
+}
+
+async function deletePackage(id) {
+  try {
+    const { error } = await window.supabaseClient.from("packages").delete().eq("id", id);
+    if (error) throw error;
+    await loadAdminPackages();
+  } catch (error) {
+    showAdminLoadError(document.getElementById("adminPackages"), error, "Package deletion failed:");
+  }
+}
+
+async function addPackage(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const message = document.getElementById("packageMessage");
+  const formData = new FormData(form);
+  const values = Object.fromEntries(formData.entries());
+  const title_en = String(formData.get("title_en") || "").trim();
+  const title_ar = formData.get("title_ar")?.trim() || title_en;
+  const startDate = String(formData.get("dates_en") || "");
+  const endDate = String(formData.get("end_date") || "");
+  const lang = document.documentElement.lang;
+  if (!startDate || !endDate || endDate < startDate) {
+    message.textContent = window.translations?.[lang]?.invalidDateRange
+      || (lang === "ar" ? "يجب أن يكون تاريخ النهاية في نفس يوم البداية أو بعده." : "End date must be on or after the start date.");
+    message.className = "form-message error";
+    return;
+  }
+
+  try {
+    const { count, error: countError } = await window.supabaseClient.from("packages").select("id", { count: "exact", head: true }).eq("is_active", true);
+    if (countError) throw countError;
+    if ((count || 0) >= 3) {
+      message.textContent = document.documentElement.lang === "ar" ? "تم الوصول إلى حد ثلاث باقات نشطة." : "The three active package slots are full.";
+      message.className = "form-message error";
+      return;
+    }
+
+    const image = await uploadPublicImage(form.image.files[0], "packages");
+    const deposit = Number(values.deposit) || 0;
+    const payload = {
+      title_en, title_ar, category: "Umrah",
+      dates_en: values.dates_en, dates_ar: values.dates_en, end_date: values.end_date,
+      price: Number(values.price), deposit, image_url: image.url, is_active: true
+    };
+    const { error } = await window.supabaseClient.from("packages").insert(payload);
+    if (error) throw error;
+    form.reset();
+    message.textContent = document.documentElement.lang === "ar" ? "تمت إضافة الباقة." : "Package added.";
+    message.className = "form-message success";
+    await loadAdminPackages();
+  } catch (error) {
+    showAdminFormError(
+      message,
+      error,
+      "Package creation failed:",
+      document.documentElement.lang === "ar" ? "تعذر إضافة الباقة:" : "Could not add package:"
+    );
+  }
+}
+
+async function loadBookings() {
+  const body = document.querySelector("#bookingsTable tbody");
+  if (!body) return;
+  const lang = document.documentElement.lang;
+  const dict = window.translations?.[lang] || {};
+  try {
+    const { data, error } = await window.supabaseClient.from("bookings").select("*").order("created_at", { ascending: false });
+    if (error) throw error;
+    body.innerHTML = (data || []).map((booking) => {
+      const phone = String(booking.phone || "").replace(/[^0-9]/g, "");
+      const date = booking.created_at ? new Date(booking.created_at).toLocaleDateString(lang) : "";
+      return `<tr><td>${escapeAdminHtml(booking.full_name)}</td><td>${escapeAdminHtml(booking.phone)}</td><td>${escapeAdminHtml(booking.email)}</td><td>${escapeAdminHtml(booking.package_name)}</td><td>${date}</td><td><select class="status-select" data-id="${escapeAdminHtml(booking.id)}"><option value="new" ${booking.status === "new" ? "selected" : ""}>new</option><option value="contacted" ${booking.status === "contacted" ? "selected" : ""}>contacted</option><option value="confirmed" ${booking.status === "confirmed" ? "selected" : ""}>confirmed</option></select></td><td><div class="booking-actions"><a class="btn btn-whatsapp" href="https://wa.me/${phone}" target="_blank" rel="noopener">${dict.whatsappCustomer || "WhatsApp"}</a><button type="button" class="btn-delete-booking" data-id="${escapeAdminHtml(booking.id)}" data-i18n="btnDelete">${dict.btnDelete || "Delete"}</button></div></td></tr>`;
+    }).join("") || `<tr><td colspan="7" class="status-msg">${dict.noBookings || "No bookings yet."}</td></tr>`;
+    body.querySelectorAll(".status-select").forEach((select) => select.addEventListener("change", async () => {
+      try {
+        const { error: updateError } = await window.supabaseClient.from("bookings").update({ status: select.value }).eq("id", select.dataset.id);
+        if (updateError) throw updateError;
+      } catch (error) {
+        showAdminLoadError(body, error, "Booking status update failed:");
+      }
+    }));
+    body.querySelectorAll(".btn-delete-booking").forEach((button) => button.addEventListener("click", () => deleteBooking(button.dataset.id)));
+  } catch (error) {
+    showAdminLoadError(body, error, "Bookings load failed:");
+  }
+}
+
+async function deleteBooking(bookingId) {
+  const lang = document.documentElement.lang;
+  const dict = window.translations?.[lang] || {};
+  const confirmation = dict.confirmDeleteBooking || (lang === "ar"
+    ? "هل أنت متأكد من حذف هذا الحجز؟"
+    : "Are you sure you want to delete this booking?");
+  if (!window.confirm(confirmation)) return;
+
+  try {
+    const { error } = await window.supabaseClient.from("bookings").delete().eq("id", bookingId);
+    if (error) throw error;
+    await loadBookings();
+  } catch (error) {
+    console.error("Booking deletion failed:", error);
+    window.alert(getErrorDetail(error));
+  }
+}
+
+async function uploadGallery(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const message = document.getElementById("galleryMessage");
+  try {
+    const image = await uploadPublicImage(form.image.files[0], "gallery");
+    const values = Object.fromEntries(new FormData(form).entries());
+    const { error } = await window.supabaseClient.from("gallery_images").insert({
+      title_en: (values.title_en || "").trim(),
+      title_ar: (values.title_ar || "").trim(),
+      category: values.category,
+      image_url: image.url
+    });
+    if (error) throw error;
+    form.reset();
+    message.textContent = document.documentElement.lang === "ar" ? "تمت إضافة الصورة." : "Gallery image added.";
+    message.className = "form-message success";
+    loadAdminGallery();
+  } catch (error) {
+    console.error("Gallery upload failed:", error);
+    const detail = getErrorDetail(error);
+    message.textContent = document.documentElement.lang === "ar"
+      ? `تعذر رفع صورة المعرض: ${detail}`
+      : `Could not upload gallery image: ${detail}`;
+    message.className = "form-message error";
+  }
+}
+
+async function loadAdminGallery() {
+  const container = document.getElementById("adminGallery");
+  if (!container) return;
+  const lang = document.documentElement.lang;
+  const dict = window.translations?.[lang] || {};
+  try {
+    const { data, error } = await window.supabaseClient.from("gallery_images").select("*").order("created_at", { ascending: false });
+    if (error) throw error;
+    container.innerHTML = (data || []).map((item) => `<article class="gallery-item"><img src="${escapeAdminHtml(item.image_url)}" alt="${escapeAdminHtml((lang === "ar" ? item.title_ar : item.title_en) || "Gallery image")}"><button class="btn btn-danger delete-gallery" type="button" data-id="${escapeAdminHtml(item.id)}" data-url="${escapeAdminHtml(item.image_url)}">${dict.btnDelete || "Delete"}</button></article>`).join("") || `<p class="status-msg">${dict.noAdminGallery || "No gallery images yet."}</p>`;
+    container.querySelectorAll(".delete-gallery").forEach((button) => button.addEventListener("click", () => deleteGalleryImage(button.dataset.id, button.dataset.url)));
+  } catch (error) {
+    showAdminLoadError(container, error, "Admin gallery load failed:");
+  }
+}
+
+async function deleteGalleryImage(id, url) {
+  const marker = "/umrah-media/";
+  const container = document.getElementById("adminGallery");
+  try {
+    const markerIndex = url.indexOf(marker);
+    if (markerIndex >= 0) {
+      const path = url.slice(markerIndex + marker.length);
+      const { error: storageError } = await window.supabaseClient.storage.from("umrah-media").remove([decodeURIComponent(path)]);
+      if (storageError) throw storageError;
+    }
+    const { error } = await window.supabaseClient.from("gallery_images").delete().eq("id", id);
+    if (error) throw error;
+    await loadAdminGallery();
+  } catch (error) {
+    showAdminLoadError(container, error, "Gallery image deletion failed:");
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  checkAdminSession();
+  document.getElementById("loginForm")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const message = document.getElementById("loginMessage");
+    try {
+      const { error } = await window.supabaseClient.auth.signInWithPassword({ email: document.getElementById("loginEmail").value, password: document.getElementById("loginPassword").value });
+      if (error) throw error;
+      showDashboard(true);
+    } catch (error) {
+      showAdminFormError(
+        message,
+        error,
+        "Admin sign-in failed:",
+        document.documentElement.lang === "ar" ? "تعذر تسجيل الدخول:" : "Could not sign in:"
+      );
+    }
+  });
+  document.getElementById("forgotPasswordBtn")?.addEventListener("click", async () => {
+    const emailInput = document.getElementById("loginEmail");
+    const message = document.getElementById("loginMessage");
+    const email = emailInput.value.trim();
+    const lang = document.documentElement.lang;
+
+    if (!email) {
+      message.textContent = window.translations?.[lang]?.enterEmailForReset || "Enter your email address first.";
+      message.className = "form-message error";
+      emailInput.focus();
+      return;
+    }
+
+    try {
+      const { error } = await window.supabaseClient.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + "/admin.html"
+      });
+      if (error) throw error;
+      message.textContent = window.translations?.[lang]?.passwordResetSent || "Check your email inbox for a password reset link.";
+      message.className = "form-message success";
+    } catch (error) {
+      console.error("Password reset request failed:", error);
+      const detail = error instanceof Error ? error.message : String(error);
+      message.textContent = lang === "ar"
+        ? `تعذر إرسال رابط إعادة تعيين كلمة المرور: ${detail}`
+        : `Could not send password reset link: ${detail}`;
+      message.className = "form-message error";
+    }
+  });
+  document.getElementById("logoutBtn")?.addEventListener("click", async () => {
+    try {
+      const { error } = await window.supabaseClient.auth.signOut();
+      if (error) throw error;
+      showDashboard(false);
+    } catch (error) {
+      showAdminFormError(
+        document.getElementById("dashboardMessage"),
+        error,
+        "Admin sign-out failed:",
+        document.documentElement.lang === "ar" ? "تعذر تسجيل الخروج:" : "Could not sign out:"
+      );
+    }
+  });
+  document.querySelectorAll(".admin-tab").forEach((tab) => tab.addEventListener("click", () => {
+    document.querySelectorAll(".admin-tab").forEach((item) => item.classList.remove("active"));
+    document.querySelectorAll(".admin-tab-panel").forEach((panel) => panel.hidden = true);
+    tab.classList.add("active");
+    document.getElementById(`${tab.dataset.tab}Tab`).hidden = false;
+  }));
+  document.getElementById("packageForm")?.addEventListener("submit", addPackage);
+  document.getElementById("galleryUploadForm")?.addEventListener("submit", uploadGallery);
+  document.getElementById("adminLangToggle")?.addEventListener("click", () => window.applyLanguage(document.documentElement.lang === "en" ? "ar" : "en"));
+});
+
+document.addEventListener("languageChanged", () => { if (!document.getElementById("adminDashboard")?.hidden) { loadAdminPackages(); loadBookings(); loadAdminGallery(); } });
