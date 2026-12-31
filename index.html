@@ -72,6 +72,16 @@
             <a href="#gallery" class="btn btn-outline" data-i18n="navGallery">Gallery</a>
           </div>
         </div>
+        <aside class="hero-feature">
+          <span class="hero-feature-status" data-i18n="heroBadge">Trusted Umrah Packages</span>
+          <h2 data-i18n="packagesHeading">Featured Umrah Packages</h2>
+          <p data-i18n="packagesSubheading">Choose from our 3 currently available trips.</p>
+          <div class="hero-feature-tags">
+            <span data-i18n="navGallery">Gallery</span>
+            <span data-i18n="navPackages">Packages</span>
+            <span data-i18n="navContact">Contact</span>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -219,21 +229,16 @@
     </div>
   </footer>
 
+  <div id="lightboxModal" class="lightbox-modal" aria-hidden="true">
+    <button id="lightboxClose" class="lightbox-close" aria-label="Close">&times;</button>
+    <img id="lightboxImg" class="lightbox-img" src="" alt="Gallery preview" />
+    <p id="lightboxCaption" class="lightbox-caption"></p>
+  </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/packages.js"></script>
   <script src="js/gallery.js"></script>
   <script src="js/accordion.js"></script>
-  <div id="galleryLightbox" class="lightbox" aria-hidden="true" role="dialog" aria-modal="true">
-    <button class="lightbox-close" type="button" aria-label="Close">&times;</button>
-    <button class="lightbox-nav lightbox-prev" type="button" aria-label="Previous">&#10094;</button>
-    <div class="lightbox-content">
-      <img id="lightboxImg" src="" alt="" />
-      <p id="lightboxCaption" class="lightbox-caption"></p>
-      <span id="lightboxCounter" class="lightbox-counter"></span>
-    </div>
-    <button class="lightbox-nav lightbox-next" type="button" aria-label="Next">&#10095;</button>
-  </div>
 </body>
 </html>

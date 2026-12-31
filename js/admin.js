@@ -82,7 +82,7 @@ async function loadAdminPackages() {
     const { data, error } = await window.supabaseClient.from("packages").select("*").eq("is_active", true).limit(3);
     if (error) throw error;
     container.innerHTML = (data || []).map((pkg) => {
-      const title = lang === "ar" ? (pkg.title_ar || pkg.title_en) : pkg.title_en;
+      const title = lang === "ar" ? pkg.title_ar : pkg.title_en;
       const price = `$${Number(pkg.price || 0).toLocaleString("en-US")}`;
       const deposit = Number(pkg.deposit) || 0;
       const depositText = deposit > 0
@@ -113,8 +113,6 @@ async function addPackage(event) {
   const message = document.getElementById("packageMessage");
   const formData = new FormData(form);
   const values = Object.fromEntries(formData.entries());
-  const title_en = String(formData.get("title_en") || "").trim();
-  const title_ar = formData.get("title_ar")?.trim() || title_en;
   const startDate = String(formData.get("dates_en") || "");
   const endDate = String(formData.get("end_date") || "");
   const lang = document.documentElement.lang;
@@ -137,7 +135,7 @@ async function addPackage(event) {
     const image = await uploadPublicImage(form.image.files[0], "packages");
     const deposit = Number(values.deposit) || 0;
     const payload = {
-      title_en, title_ar, category: "Umrah",
+      title_en: values.title_en, title_ar: values.title_ar, category: "Umrah",
       dates_en: values.dates_en, dates_ar: values.dates_en, end_date: values.end_date,
       price: Number(values.price), deposit, image_url: image.url, is_active: true
     };

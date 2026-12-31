@@ -10,8 +10,9 @@ function formatPrice(price) {
   return `$${Number(price || 0).toLocaleString("en-US")}`;
 }
 
-function packageTitle(pkg, lang) {
-  return (lang === "ar" ? pkg.title_ar : null) || pkg.title_en || pkg.title || "";
+function packageText(pkg, field) {
+  const lang = document.documentElement.lang;
+  return pkg[`${field}_${lang}`] || pkg[`${field}_en`] || pkg[field] || "";
 }
 
 function formatPackageDate(dateValue, lang) {
@@ -82,7 +83,7 @@ function renderPackages() {
 
   grid.classList.remove("status-msg");
   grid.innerHTML = activePackages.map((pkg) => {
-    const title = escapePackageHtml(packageTitle(pkg, lang));
+    const title = escapePackageHtml(packageText(pkg, "title"));
     const dateRange = pkg.end_date
       ? `${formatPackageDate(pkg.dates_en, lang)} – ${formatPackageDate(pkg.end_date, lang)}`
       : pkg.dates_en;
@@ -128,7 +129,7 @@ function populatePackageSelect() {
   const lang = document.documentElement.lang;
   const placeholder = window.translations?.[lang]?.selectPackagePlaceholder || "-- Choose a package --";
   select.innerHTML = `<option value="">${escapePackageHtml(placeholder)}</option>` + activePackages.map((pkg) =>
-    `<option value="${escapePackageHtml(pkg.id)}">${escapePackageHtml(packageTitle(pkg, lang))}</option>`
+    `<option value="${escapePackageHtml(pkg.id)}">${escapePackageHtml(packageText(pkg, "title"))}</option>`
   ).join("");
 
   const selectedId = localStorage.getItem("selectedPackageId");
