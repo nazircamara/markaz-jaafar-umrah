@@ -66,9 +66,10 @@ function showAdminLoadError(container, error, context) {
   container.replaceChildren(status);
 }
 
-async function uploadPublicImage(file, folder) {
+async function uploadPublicImage(file, folder, index) {
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-  const path = `${folder}/${Date.now()}-${safeName}`;
+  const indexPrefix = index === undefined ? "" : `${index}-`;
+  const path = `${folder}/${Date.now()}-${indexPrefix}${safeName}`;
   const { error } = await window.supabaseClient.storage.from("umrah-media").upload(path, file, { cacheControl: "3600", upsert: false });
   if (error) throw error;
   const { data } = window.supabaseClient.storage.from("umrah-media").getPublicUrl(path);
@@ -229,27 +230,64 @@ async function uploadGallery(event) {
   event.preventDefault();
   const form = event.currentTarget;
   const message = document.getElementById("galleryMessage");
-  try {
-    const image = await uploadPublicImage(form.image.files[0], "gallery");
-    const values = Object.fromEntries(new FormData(form).entries());
-    const { error } = await window.supabaseClient.from("gallery_images").insert({
-      title_en: (values.title_en || "").trim(),
-      title_ar: (values.title_ar || "").trim(),
-      category: values.category,
-      image_url: image.url
-    });
-    if (error) throw error;
-    form.reset();
-    message.textContent = document.documentElement.lang === "ar" ? "تمت إضافة الصورة." : "Gallery image added.";
-    message.className = "form-message success";
-    loadAdminGallery();
-  } catch (error) {
-    console.error("Gallery upload failed:", error);
-    const detail = getErrorDetail(error);
-    message.textContent = document.documentElement.lang === "ar"
-      ? `تعذر رفع صورة المعرض: ${detail}`
-      : `Could not upload gallery image: ${detail}`;
+  const fileInput = form.querySelector('input[name="image"]');
+  const files = Array.from(fileInput.files);
+  const submitButton = form.querySelector('button[type="submit"]');
+  const lang = document.documentElement.lang;
+  if (files.length === 0) {
+    message.textContent = lang === "ar" ? "يرجى اختيار صورة واحدة على الأقل." : "Please select at least one image.";
     message.className = "form-message error";
+    return;
+  }
+
+  const values = Object.fromEntries(new FormData(form).entries());
+  const titleEn = (values.title_en || "").trim();
+  const titleAr = (values.title_ar || "").trim() || titleEn;
+  const category = values.category || "trips";
+  const failures = [];
+  let uploadedCount = 0;
+  if (submitButton) submitButton.disabled = true;
+
+  try {
+    for (let index = 0; index < files.length; index += 1) {
+      const file = files[index];
+      message.textContent = lang === "ar"
+        ? `جارٍ رفع ${index + 1} من ${files.length}...`
+        : `Uploading ${index + 1} / ${files.length}...`;
+      message.className = "form-message";
+
+      try {
+        const image = await uploadPublicImage(file, "gallery", index);
+        const { error } = await window.supabaseClient.from("gallery_images").insert({
+          title_en: titleEn,
+          title_ar: titleAr,
+          category,
+          image_url: image.url
+        });
+        if (error) throw error;
+        uploadedCount += 1;
+      } catch (error) {
+        console.error(`Gallery upload failed for "${file.name}":`, error);
+        failures.push({ file: file.name, detail: getErrorDetail(error) });
+      }
+    }
+
+    form.reset();
+    form.elements.category.value = "trips";
+    await loadAdminGallery();
+
+    const successMessage = lang === "ar"
+      ? `تمت إضافة ${uploadedCount} صورة بنجاح.`
+      : `${uploadedCount} image${uploadedCount === 1 ? "" : "s"} added successfully.`;
+    const failureMessage = failures.length > 0
+      ? (lang === "ar"
+        ? ` فشل رفع ${failures.length} صورة: ${failures.map((failure) => `${failure.file}: ${failure.detail}`).join("; ")}`
+        : ` Failed to upload ${failures.length} image(s): ${failures.map((failure) => `${failure.file}: ${failure.detail}`).join("; ")}`)
+      : "";
+    message.textContent = successMessage + failureMessage;
+    message.className = failures.length > 0 ? "form-message error" : "form-message success";
+  } finally {
+    if (submitButton) submitButton.disabled = false;
   }
 }
 
