@@ -520,7 +520,8 @@ footer.site-footer .footer-brand {
   accent-color: var(--primary);
 }
 
-.terms-checkbox > span {
+.terms-text {
+  min-width: 0;
   line-height: 1.55;
 }
 
@@ -532,6 +533,11 @@ footer.site-footer .footer-brand {
 }
 
 .inline-link-btn {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
   border: none;
   padding: 0;
   background: none;
@@ -539,6 +545,9 @@ footer.site-footer .footer-brand {
   text-decoration: underline;
   cursor: pointer;
   font: inherit;
+  touch-action: manipulation;
+  pointer-events: auto;
+  vertical-align: middle;
 }
 
 .inline-link-btn:hover,
@@ -784,9 +793,10 @@ html[dir="rtl"] #galleryGrid .gallery-item {
 .legal-modal {
   position: fixed;
   inset: 0;
-  z-index: 1100;
-  display: grid;
-  place-items: center;
+  z-index: 2000;
+  display: none;
+  align-items: center;
+  justify-content: center;
   padding: 1rem;
   background: rgba(2, 6, 23, 0.72);
   opacity: 0;
@@ -799,6 +809,7 @@ html[dir="rtl"] #galleryGrid .gallery-item {
 }
 
 .legal-modal.is-open {
+  display: flex;
   opacity: 1;
   visibility: visible;
 }
@@ -868,6 +879,7 @@ html[dir="rtl"] #galleryGrid .gallery-item {
 .legal-modal-body {
   min-height: 0;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   padding: 1.25rem;
   text-align: start;
   overscroll-behavior: contain;

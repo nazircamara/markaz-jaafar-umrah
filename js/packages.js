@@ -139,9 +139,6 @@ function populatePackageSelect() {
 }
 
 function initializeLegalModals() {
-  const openButtons = document.querySelectorAll("[data-open-modal]");
-  if (!openButtons.length) return;
-
   let activeModal = null;
   let opener = null;
   let previousOverflow = "";
@@ -166,16 +163,21 @@ function initializeLegalModals() {
     }
   };
 
-  openButtons.forEach((button) => button.addEventListener("click", () => {
+  document.addEventListener("click", (event) => {
+    const trigger = event.target.closest("[data-open-modal]");
+    if (!trigger) return;
+    event.preventDefault();
+    event.stopPropagation();
+
     if (activeModal) return;
-    const modalId = button.getAttribute("data-open-modal");
+    const modalId = trigger.getAttribute("data-open-modal");
     const modal = document.getElementById(modalId);
     if (!modal) {
       console.error(`Legal modal "${modalId}" was not found.`);
       return;
     }
 
-    opener = button;
+    opener = trigger;
     previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     activeModal = modal;
@@ -190,7 +192,7 @@ function initializeLegalModals() {
       if (activeModal === modal) modal.classList.add("is-open");
     });
     modal.focus();
-  }));
+  });
 
   document.querySelectorAll(".legal-modal").forEach((modal) => {
     modal.querySelectorAll("[data-close-modal]").forEach((button) => {

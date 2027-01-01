@@ -136,12 +136,12 @@
           </div>
           <div class="terms-checkbox">
             <input type="checkbox" id="agreeTerms" name="agreeTerms" required />
-            <span>
-              <label for="agreeTerms"><span data-i18n="agreePrefix">I agree to the</span></label>
+            <div class="terms-text">
+              <label for="agreeTerms" data-i18n="agreePrefix">I agree to the</label>
               <button type="button" class="inline-link-btn" data-open-modal="termsModal" data-i18n="termsLink">Terms &amp; Conditions</button>
               <span data-i18n="agreeAnd">and</span>
               <button type="button" class="inline-link-btn" data-open-modal="privacyModal" data-i18n="privacyLink">Privacy Policy</button>.
-            </span>
+            </div>
           </div>
           <button type="submit" id="submitBtn" class="btn btn-primary btn-block" data-i18n="btnSubmitBooking">Submit Booking Request</button>
           <p id="formMessage" class="form-message" aria-live="polite"></p>
