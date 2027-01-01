@@ -169,6 +169,8 @@ async function addPackage(event) {
   const message = document.getElementById("packageMessage");
   const formData = new FormData(form);
   const values = Object.fromEntries(formData.entries());
+  const title_en = String(formData.get("title_en") || "").trim();
+  const title_ar = formData.get("title_ar")?.trim() || title_en;
   const startDate = String(formData.get("dates_en") || "");
   const endDate = String(formData.get("end_date") || "");
   const lang = document.documentElement.lang;
@@ -191,7 +193,7 @@ async function addPackage(event) {
     const image = await uploadPublicImage(form.image.files[0], "packages");
     const deposit = Number(values.deposit) || 0;
     const payload = {
-      title_en: values.title_en, title_ar: values.title_ar, category: "Umrah",
+      title_en, title_ar, category: "Umrah",
       dates_en: values.dates_en, dates_ar: values.dates_en, end_date: values.end_date,
       price: Number(values.price), deposit, image_url: image.url, is_active: true
     };
