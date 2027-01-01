@@ -385,8 +385,11 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("loginForm")?.addEventListener("submit", async (event) => {
     event.preventDefault();
     const message = document.getElementById("loginMessage");
+    const emailInput = document.getElementById("loginEmail");
+    const passwordInput = document.getElementById("loginPassword");
+    const email = emailInput.value.trim().toLowerCase();
     try {
-      const { error } = await window.supabaseClient.auth.signInWithPassword({ email: document.getElementById("loginEmail").value, password: document.getElementById("loginPassword").value });
+      const { error } = await window.supabaseClient.auth.signInWithPassword({ email, password: passwordInput.value });
       if (error) throw error;
       showDashboard(true);
     } catch (error) {
