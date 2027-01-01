@@ -18,6 +18,18 @@ const translations = {
     bookingSubheading: "Fill in your details below and our team will contact you shortly.",
     labelName: "Full Name", labelPhone: "Phone / WhatsApp Number", labelEmail: "Email Address", labelPackage: "Select Package", labelDeposit: "Deposit ($)", depositToConfirm: "Deposit to confirm",
     selectPackagePlaceholder: "-- Choose a package --", btnSubmitBooking: "Submit Booking Request",
+    agreePrefix: "I agree to the", agreeAnd: "and", termsLink: "Terms & Conditions", privacyLink: "Privacy Policy",
+    termsModalTitle: "Terms & Conditions",
+    termsBookingText: "A booking is confirmed after the required deposit is received and availability is confirmed by our team.",
+    termsPaymentText: "Flexible payment plans may be available. The full balance must be paid by the deadline communicated for your trip.",
+    termsDatesText: "Travel dates may be customized subject to availability; changes may affect the package price.",
+    termsChangesText: "Contact Markaz Jaafar Umrah to request cancellations or changes to your booking.",
+    privacyModalTitle: "Privacy Policy",
+    privacyDataText: "We collect your name, phone/WhatsApp number, and email solely to coordinate Umrah bookings and provide customer support.",
+    privacyStorageText: "Your information is stored securely in Supabase.",
+    privacySharingText: "We never sell your personal details to third parties.",
+    privacyRequestsText: "Contact Markaz Jaafar Umrah to request an update or deletion of your personal information.",
+    closeModalLabel: "Close dialog",
     placeholderName: "e.g. Yahya Fofana", placeholderPhone: "e.g. +966 5X XXX XXXX", placeholderEmail: "e.g. name@example.com",
     bookingSuccess: "Your booking request was submitted successfully.", bookingError: "Could not submit your request. Please try again.",
     galleryPageTitle: "Umrah Gallery", galleryHeading: "Our Journeys", gallerySubheading: "Hotels, sacred landmarks, and moments from previous trips.",
@@ -71,6 +83,18 @@ const translations = {
     bookingSubheading: "أدخل بياناتك أدناه وسيتواصل معك فريقنا قريباً.",
     labelName: "الاسم الكامل", labelPhone: "رقم الهاتف / واتساب", labelEmail: "البريد الإلكتروني", labelPackage: "اختر الباقة", labelDeposit: "العربون ($)", depositToConfirm: "العربون المطلوب للتأكيد",
     selectPackagePlaceholder: "-- اختر باقة --", btnSubmitBooking: "إرسال طلب الحجز",
+    agreePrefix: "أوافق على", agreeAnd: "و", termsLink: "الشروط والأحكام", privacyLink: "سياسة الخصوصية",
+    termsModalTitle: "الشروط والأحكام",
+    termsBookingText: "يتم تأكيد الحجز بعد استلام العربون المطلوب وتأكيد فريقنا لتوفر المقاعد.",
+    termsPaymentText: "قد تتوفر خطط دفع مرنة. يجب سداد المبلغ بالكامل قبل الموعد النهائي المحدد لرحلتك.",
+    termsDatesText: "يمكن تخصيص تواريخ السفر حسب التوفر، وقد تترتب على تغييرها تعديلات في سعر الباقة.",
+    termsChangesText: "يرجى التواصل مع مركز جعفر للعمرة لطلب إلغاء الحجز أو تعديله.",
+    privacyModalTitle: "سياسة الخصوصية",
+    privacyDataText: "نجمع اسمك ورقم هاتفك أو واتساب وبريدك الإلكتروني حصراً لتنسيق حجوزات العمرة وتقديم دعم العملاء.",
+    privacyStorageText: "تُخزَّن معلوماتك بأمان في Supabase.",
+    privacySharingText: "لا نبيع بياناتك الشخصية لأي طرف ثالث.",
+    privacyRequestsText: "يمكنك التواصل مع مركز جعفر للعمرة لطلب تحديث معلوماتك الشخصية أو حذفها.",
+    closeModalLabel: "إغلاق النافذة",
     placeholderName: "مثال: يحيى فوفانا", placeholderPhone: "مثال: +966 5X XXX XXXX", placeholderEmail: "مثال: name@example.com",
     bookingSuccess: "تم إرسال طلب الحجز بنجاح.", bookingError: "تعذر إرسال طلبك. يرجى المحاولة مرة أخرى.",
     galleryPageTitle: "معرض العمرة", galleryHeading: "رحلاتنا", gallerySubheading: "الفنادق والمعالم الإسلامية واللحظات من الرحلات السابقة.",
@@ -120,6 +144,10 @@ function applyLanguage(lang) {
   document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
     const key = el.getAttribute("data-i18n-placeholder");
     if (dict[key]) el.placeholder = dict[key];
+  });
+  document.querySelectorAll("[data-i18n-aria-label]").forEach((el) => {
+    const key = el.getAttribute("data-i18n-aria-label");
+    if (dict[key]) el.setAttribute("aria-label", dict[key]);
   });
   document.querySelectorAll("#langToggle .lang-label, #adminLangToggle .lang-label").forEach((label) => {
     label.textContent = safeLang === "ar" ? "English" : "العربية";

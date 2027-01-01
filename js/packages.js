@@ -138,6 +138,104 @@ function populatePackageSelect() {
   }
 }
 
+function initializeLegalModals() {
+  const openButtons = document.querySelectorAll("[data-open-modal]");
+  if (!openButtons.length) return;
+
+  let activeModal = null;
+  let opener = null;
+  let previousOverflow = "";
+
+  const closeModal = (fromPopState = false) => {
+    if (!activeModal) return;
+    const modal = activeModal;
+    activeModal = null;
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = previousOverflow;
+
+    window.setTimeout(() => {
+      if (!modal.classList.contains("is-open")) modal.hidden = true;
+    }, 220);
+
+    if (opener?.isConnected) opener.focus();
+    opener = null;
+
+    if (!fromPopState && window.history.state?.legalModalId === modal.id) {
+      window.history.back();
+    }
+  };
+
+  openButtons.forEach((button) => button.addEventListener("click", () => {
+    if (activeModal) return;
+    const modalId = button.getAttribute("data-open-modal");
+    const modal = document.getElementById(modalId);
+    if (!modal) {
+      console.error(`Legal modal "${modalId}" was not found.`);
+      return;
+    }
+
+    opener = button;
+    previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    activeModal = modal;
+    modal.hidden = false;
+    modal.setAttribute("aria-hidden", "false");
+    window.history.pushState(
+      Object.assign({}, window.history.state || {}, { legalModalId: modal.id }),
+      "",
+      window.location.href
+    );
+    window.requestAnimationFrame(() => {
+      if (activeModal === modal) modal.classList.add("is-open");
+    });
+    modal.focus();
+  }));
+
+  document.querySelectorAll(".legal-modal").forEach((modal) => {
+    modal.querySelectorAll("[data-close-modal]").forEach((button) => {
+      button.addEventListener("click", () => closeModal());
+    });
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) closeModal();
+    });
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (!activeModal) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeModal();
+      return;
+    }
+    if (event.key !== "Tab") return;
+
+    const focusable = Array.from(activeModal.querySelectorAll(
+      'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    ));
+    if (!focusable.length) {
+      event.preventDefault();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (document.activeElement === activeModal) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    } else if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+
+  window.addEventListener("popstate", () => {
+    if (activeModal) closeModal(true);
+  });
+}
+
 async function submitBooking(event) {
   event.preventDefault();
   const form = event.currentTarget;
@@ -189,6 +287,7 @@ async function submitBooking(event) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  initializeLegalModals();
   loadActivePackages();
   document.getElementById("bookingForm")?.addEventListener("submit", submitBooking);
 });
