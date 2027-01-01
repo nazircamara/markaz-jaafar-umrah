@@ -93,7 +93,7 @@ function renderPackages() {
           <span class="card-tag">${availabilityText}</span>
           <p class="card-price">${formatPrice(pkg.price)}</p>
         </div>
-        ${pkg.image_url ? `<img class="card-img" src="${escapePackageHtml(pkg.image_url)}" alt="${title}">` : ""}
+        ${pkg.image_url ? `<img class="card-img" src="${escapePackageHtml(pkg.image_url)}" alt="${title}" loading="lazy" decoding="async">` : ""}
         <h3>${title}</h3>
         <hr class="card-divider">
         <ul class="card-details">

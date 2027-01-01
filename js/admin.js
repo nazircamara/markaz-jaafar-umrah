@@ -76,6 +76,59 @@ async function uploadPublicImage(file, folder, index) {
   return { path, url: data.publicUrl };
 }
 
+async function compressGalleryImage(file) {
+  const image = new Image();
+  const sourceUrl = URL.createObjectURL(file);
+  try {
+    await new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = () => reject(new Error("Could not decode the selected image."));
+      image.src = sourceUrl;
+    });
+
+    if (!image.naturalWidth || !image.naturalHeight) {
+      throw new Error("The selected image has invalid dimensions.");
+    }
+
+    const scale = Math.min(1, 1200 / image.naturalWidth, 1200 / image.naturalHeight);
+    const width = Math.max(1, Math.round(image.naturalWidth * scale));
+    const height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Could not prepare the image for compression.");
+    context.drawImage(image, 0, 0, width, height);
+
+    const toBlob = (type) => new Promise((resolve, reject) => {
+      canvas.toBlob((blob) => {
+        if (blob) resolve(blob);
+        else reject(new Error("Could not compress the selected image."));
+      }, type, 0.78);
+    });
+
+    let blob = await toBlob("image/webp");
+    let extension = "webp";
+    let contentType = "image/webp";
+    if (blob.type !== "image/webp") {
+      context.fillStyle = "#fff";
+      context.fillRect(0, 0, width, height);
+      context.drawImage(image, 0, 0, width, height);
+      blob = await toBlob("image/jpeg");
+      if (blob.type !== "image/jpeg") {
+        throw new Error("WebP and JPEG compression are unavailable in this browser.");
+      }
+      extension = "jpg";
+      contentType = "image/jpeg";
+    }
+
+    const safeBaseName = file.name.replace(/\.[^.]+$/, "").replace(/[^a-zA-Z0-9._-]/g, "_") || "image";
+    return new File([blob], `${safeBaseName}.${extension}`, { type: contentType });
+  } finally {
+    URL.revokeObjectURL(sourceUrl);
+  }
+}
+
 async function loadAdminPackages() {
   const container = document.getElementById("adminPackages");
   if (!container) return;
@@ -257,7 +310,8 @@ async function uploadGallery(event) {
       message.className = "form-message";
 
       try {
-        const image = await uploadPublicImage(file, "gallery", index);
+        const compressedFile = await compressGalleryImage(file);
+        const image = await uploadPublicImage(compressedFile, "gallery", index);
         const { error } = await window.supabaseClient.from("gallery_images").insert({
           title_en: titleEn,
           title_ar: titleAr,
@@ -299,7 +353,7 @@ async function loadAdminGallery() {
   try {
     const { data, error } = await window.supabaseClient.from("gallery_images").select("*").order("created_at", { ascending: false });
     if (error) throw error;
-    container.innerHTML = (data || []).map((item) => `<article class="gallery-item"><img src="${escapeAdminHtml(item.image_url)}" alt="${escapeAdminHtml((lang === "ar" ? item.title_ar : item.title_en) || "Gallery image")}"><button class="btn btn-danger delete-gallery" type="button" data-id="${escapeAdminHtml(item.id)}" data-url="${escapeAdminHtml(item.image_url)}">${dict.btnDelete || "Delete"}</button></article>`).join("") || `<p class="status-msg">${dict.noAdminGallery || "No gallery images yet."}</p>`;
+    container.innerHTML = (data || []).map((item) => `<article class="gallery-item"><img src="${escapeAdminHtml(item.image_url)}" alt="${escapeAdminHtml((lang === "ar" ? item.title_ar : item.title_en) || "Gallery image")}" loading="lazy" decoding="async"><button class="btn btn-danger delete-gallery" type="button" data-id="${escapeAdminHtml(item.id)}" data-url="${escapeAdminHtml(item.image_url)}">${dict.btnDelete || "Delete"}</button></article>`).join("") || `<p class="status-msg">${dict.noAdminGallery || "No gallery images yet."}</p>`;
     container.querySelectorAll(".delete-gallery").forEach((button) => button.addEventListener("click", () => deleteGalleryImage(button.dataset.id, button.dataset.url)));
   } catch (error) {
     showAdminLoadError(container, error, "Admin gallery load failed:");

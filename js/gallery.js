@@ -11,7 +11,7 @@ function escapeGalleryHtml(value) {
 function renderGalleryItem(item, lang, index, isDuplicate = false) {
   const title = ((lang === "ar" ? item.title_ar : item.title_en) || "").trim();
   const hiddenAttribute = isDuplicate ? ' aria-hidden="true"' : "";
-  return `<article class="gallery-item" data-gallery-index="${index}"${hiddenAttribute}><img src="${escapeGalleryHtml(item.image_url)}" alt="${escapeGalleryHtml(title || "Umrah gallery image")}" loading="lazy" tabindex="-1">${title ? `<h3>${escapeGalleryHtml(title)}</h3>` : ""}</article>`;
+  return `<article class="gallery-item" data-gallery-index="${index}"${hiddenAttribute}><img src="${escapeGalleryHtml(item.image_url)}" alt="${escapeGalleryHtml(title || "Umrah gallery image")}" loading="lazy" decoding="async" tabindex="-1">${title ? `<h3>${escapeGalleryHtml(title)}</h3>` : ""}</article>`;
 }
 
 async function loadGallery() {
