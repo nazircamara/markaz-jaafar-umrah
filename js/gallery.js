@@ -72,6 +72,11 @@ function renderGallery(category) {
     : "";
   const trackClass = isScrollable ? "gallery-marquee-track" : "gallery-marquee-track is-single";
   grid.innerHTML = `<div class="${trackClass}">${originalItems}${duplicateItems}</div>`;
+  if (isScrollable) {
+    const track = grid.querySelector(".gallery-marquee-track");
+    const secondsPerImage = 6;
+    track.style.animationDuration = `${Math.max(60, items.length * secondsPerImage)}s`;
+  }
 }
 
 document.addEventListener("DOMContentLoaded", () => {

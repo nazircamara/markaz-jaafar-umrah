@@ -660,10 +660,12 @@ footer.site-footer .footer-brand {
   gap: 1.25rem;
   width: max-content;
   padding-right: 1.25rem;
-  animation: galleryScrollRTL 30s linear infinite;
+  animation: galleryScrollRTL 60s linear infinite;
 }
 
-.gallery-marquee-track:hover {
+.gallery-marquee-track:hover,
+.gallery-marquee-track:focus-within,
+.gallery-marquee-track:active {
   animation-play-state: paused;
 }
 
